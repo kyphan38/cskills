@@ -17,7 +17,8 @@ Repo: `~/ws/app/upkeep/ai-evals`. Read its `README.md` ("How to decide", "Covera
   changes, free tier). Update `src/prices.json`. Note models that are deprecated or route
   elsewhere.
 - Which models exist for the key: `GET https://generativelanguage.googleapis.com/v1beta/models`
-  through a small node script that loads `~/ws/app/fina/.env.local` itself. Never print or read the key.
+  through a small node script that loads `~/ws/app/upkeep/ai-evals/.env.local` itself (the
+  evals key, its own AI Studio project; never the apps' shared key). Never print or read the key.
 - Probe each new model once for the thinking levels it accepts (low, medium, high; `minimal`
   is usually rejected).
 
@@ -28,10 +29,25 @@ thinking levels (`gemini-[0-9]`, `thinkingLevel`, `thinking:`, cogi `DEFAULTS`, 
 `GEMINI_MODEL_*`). If a task's `current` differs from the app, or an app has a new AI call
 with no task, fix the task file first (README "Add a task"). Tell the user what changed.
 
-## 3. Run
+## 3. Run in two rounds
+
+Every call is paid (the evals key, its own project), so start cheap.
+
+**Round 1** (about 40 calls, cents): per tier, only the tasks already on that tier, one run,
+no current setup, a low cap:
 
 ```
-npm run eval -- --try <model>:<level>,... [--app ...] [--runs 2]
+npm run eval -- --on flash --try <new cheap model>:low --runs 1 --no-current --max-usd 0.5
+npm run eval -- --on hydrogen --try <new strong model>:low,<new strong model>:medium --runs 1 --no-current --max-usd 0.5
+```
+
+Drop a candidate that errors, fails checks or runs over the time limits. Show the user the
+round 1 result and the expected round 2 cost before going on.
+
+**Round 2** (full): only the candidates that passed, only on the tasks they could take over:
+
+```
+npm run eval -- --try <model>:<level>,... [--app ...] [--runs 2] [--max-usd 2]
 ```
 
 Pick candidates per tier, not every combination:

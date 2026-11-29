@@ -17,10 +17,11 @@ Google ra model mới, đổi giá, hoặc bạn muốn cắt bớt tiền AI
 
 1. Đọc bảng giá chính thức, cập nhật bảng giá trong ai-evals
 2. Kiểm tra danh sách task còn khớp với code các app không
-3. Chạy mỗi task 2 lần với model hiện tại và các model mới
-4. Đọc báo cáo: đúng hay sai, nhanh hay chậm, bao nhiêu tiền mỗi lần gọi
-5. Đọc kỹ các bài viết (phân tích nhật ký, chấm bài) đặt cạnh nhau
-6. Đưa bảng đề xuất từng task và hỏi bạn trước khi đổi app nào
+3. Vòng 1 (rẻ, vài cent): chạy 1 lần, chỉ các task cùng nhóm model, rồi báo kết quả và giá vòng 2
+4. Vòng 2 (đầy đủ): chỉ model qua được vòng 1, chạy 2 lần cạnh model hiện tại
+5. Đọc báo cáo: đúng hay sai, nhanh hay chậm, bao nhiêu tiền mỗi lần gọi
+6. Đọc kỹ các bài viết (phân tích nhật ký, chấm bài) đặt cạnh nhau
+7. Đưa bảng đề xuất từng task và hỏi bạn trước khi đổi app nào
 
 ## Ví dụ
 
@@ -40,4 +41,5 @@ Lỗi tìm thấy: cogi reframe tình huống nặng báo lỗi thay vì lời n
 
 - Dữ liệu test đều là dữ liệu giả, không dùng nhật ký hay tiền thật
 - Một lần chạy đủ khoảng 250 lần gọi, tốn khoảng 1-3 USD
+- Chạy bằng key riêng của project "evals" (`upkeep/ai-evals/.env.local`), không dùng key chung của các app
 - Không tự đổi model trong app, luôn hỏi trước
