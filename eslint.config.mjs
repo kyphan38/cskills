@@ -5,7 +5,8 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  // skills/synced/ holds skills copied in from claude.ai as they are; they are not this site's code.
+  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "skills/synced/**"]),
 ]);
 
 export default eslintConfig;
