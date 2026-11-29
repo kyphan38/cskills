@@ -1,0 +1,21 @@
+# CI: the shared workflow in kyphan38/_shared runs install, npm run check.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: kyphan38/_shared/.github/workflows/next-app.yml@main
+    with:
+      app-dir: "."
+      functions: false
