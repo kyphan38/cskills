@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 
+import { ErrorReporter } from '@/shared/errors/reportErrors';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="en">
       <body>
+        <ErrorReporter app="cskills" />
         <div className="mx-auto max-w-[72rem] px-5 md:px-10">{children}</div>
       </body>
     </html>
