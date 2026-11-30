@@ -14,9 +14,9 @@ candidates. The user is learning these topics and is new to some of them.
 Goal: a strong mental model, fast debugging reflexes and clear trade-offs, not
 memorized trivia or copied docs.
 
-Scripts:
-- `T=~/.claude/skills/anki-tech/scripts/tech.py` (cards -> Anki)
-- `R=~/.claude/skills/anki-tech/scripts/sources.py` (windows and state)
+Scripts (relative to this skill's folder):
+- `T=<skill-dir>/scripts/tech.py` (cards -> Anki)
+- `R=<skill-dir>/scripts/sources.py` (windows and state)
 
 Decks: `arca::<domain>` (e.g. `arca::linux`, `arca::dns`), the same parent
 deck as the arca repo's `/cards`, so reviewing `arca` reviews everything.

@@ -10,7 +10,7 @@ allowed-tools: Bash(python3 *)
 Arguments: `$ARGUMENTS` (folder, default: current folder; deck, default
 `eng::speaking chunks - new`).
 
-Script: `S=~/.claude/skills/anki-cleanup/scripts/cleanup.py`
+Script: `S=<skill-dir>/scripts/cleanup.py` (relative to this skill's folder).
 
 1. Dry run: `python3 $S <folder> --deck "<deck>"`
    If it says it cannot reach AnkiConnect, tell the user to open Anki and stop.

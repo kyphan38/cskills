@@ -1,6 +1,7 @@
 # cskills
 
-My Claude Code skills, and the site that lists them: cskills.kyphan38.com
+My shared skills for Claude Code and Antigravity, and the site that lists them:
+cskills.kyphan38.com
 
 ## Use on a new machine
 
@@ -9,8 +10,9 @@ git clone https://github.com/kyphan38/cskills.git ~/ws/app/cskills
 sh ~/ws/app/cskills/scripts/install.sh
 ```
 
-`~/.claude/skills` then points to `skills/` in this repo. `git pull` updates
-every skill.
+This links `~/.claude/skills` to `skills/` and registers `skills/` in
+`~/.gemini/config/skills.json` (skipping Claude-only entries). `git pull`
+updates every skill for both agents.
 
 ## Site
 

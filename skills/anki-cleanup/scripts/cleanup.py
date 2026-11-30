@@ -17,7 +17,12 @@ import shutil
 import sys
 import time
 
-sys.path.insert(0, os.path.expanduser("~/.claude/skills/anki-import/scripts"))
+sys.path.insert(
+    0,
+    os.path.abspath(
+        os.path.join(os.path.dirname(__file__), "..", "..", "anki-import", "scripts")
+    ),
+)
 import anki  # noqa: E402
 
 LEFTOVERS = {"convert.py", "sample_tts.mp3", "anki_import.txt", "anki_test.txt"}

@@ -28,8 +28,9 @@ save it first as `transcript_<YYYY-MM-DD>.txt` in the current folder.
    often in daily or professional speech. Mix the types: Phrasal Verbs,
    Collocations, Sentence Frames, Idiomatic Expressions, Prepositional Phrases.
    No duplicates in the list.
-3. If Anki is open, get the chunks the user already has:
-   `python3 ~/.claude/skills/anki-import/scripts/anki.py phrases`
+3. If Anki is open, get the chunks the user already has (from the sibling
+   `anki-import` skill folder, `../anki-import/scripts/anki.py`):
+   `python3 <skill-dir>/../anki-import/scripts/anki.py phrases`
    Leave out chunks that are clearly the same (e.g. "proved his mettle" in the
    deck = "prove one's mettle"). If Anki is closed, skip this and say so.
 4. Write `<transcript name>_raw.txt`, numbered 1..N across the whole

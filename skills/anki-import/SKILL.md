@@ -9,13 +9,13 @@ allowed-tools: Bash(python3 *)
 
 Arguments: `$ARGUMENTS`
 
+Script: `S=<skill-dir>/scripts/anki.py` (relative to this skill's folder).
+
 - First argument: the input file. If missing, use `data.txt` in the current folder.
 - A deck name, if given. Default deck: `eng::speaking chunks - new`.
 - `test`: only the first 2 cards (add `--limit 2` to the parse step).
 - `tsv`: old flow, no IPA and no audio:
-  `python3 ~/.claude/skills/anki-import/scripts/anki.py tsv <input>` then tell the user to use File -> Import.
-
-Script: `S=~/.claude/skills/anki-import/scripts/anki.py`
+  `python3 $S tsv <input>` then tell the user to use File -> Import.
 
 ## Input format
 
