@@ -1,7 +1,7 @@
 ---
 name: upkeep
-description: Act on the monthly upkeep reports for the ws/app apps (~/ws/app/upkeep): workspace rule findings, library updates, AI price tables and the logged vs billed AI cost gap. Runs the checks first when the reports are old. Use when the macOS "upkeep: reports ready" notification shows, when the user asks to update libraries, check costs or tidy the workspace rules, or runs /upkeep.
-argument-hint: [lint | deps | costs] (default: all three)
+description: 'Act on the monthly upkeep reports for the ws/app apps (~/ws/app/upkeep): workspace rule findings, library updates, AI price tables and the logged vs billed AI cost gap. Runs the checks first when the reports are old. Use when the macOS "upkeep: reports ready" notification shows, when the user asks to update libraries, check costs or tidy the workspace rules, or runs /upkeep.'
+argument-hint: "[lint | deps | costs] (default: all three)"
 allowed-tools: Bash(npm run *), Bash(node *), Bash(git *), Bash(npm *)
 ---
 

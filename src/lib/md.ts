@@ -18,7 +18,13 @@ export function splitFront(src: string): { front: Front; body: string } {
   const front: Front = {};
   for (const line of m[1].split('\n')) {
     const i = line.indexOf(':');
-    if (i > 0) front[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    if (i > 0) {
+      let val = line.slice(i + 1).trim();
+      if (val.length >= 2 && ((val[0] === '"' && val.at(-1) === '"') || (val[0] === "'" && val.at(-1) === "'"))) {
+        val = val.slice(1, -1);
+      }
+      front[line.slice(0, i).trim()] = val;
+    }
   }
   return { front, body: src.slice(m[0].length) };
 }

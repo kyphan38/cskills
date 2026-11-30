@@ -38,9 +38,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const [configPath, absSkills, home, excludeCsv] = process.argv.slice(1);
-const displayPath = absSkills.startsWith(home + path.sep)
-  ? "~/" + absSkills.slice(home.length + 1)
-  : absSkills;
 const exclude = excludeCsv.split(",").map((s) => s.trim()).filter(Boolean);
 const expand = (p) => {
   const resolved =
@@ -76,12 +73,14 @@ if (data.entries !== undefined && !Array.isArray(data.entries)) {
 }
 if (!data.entries) data.entries = [];
 
+// Antigravity does not expand "~/" in skills.json, so store the absolute path.
 const target = expand(absSkills);
+const storedPath = path.resolve(absSkills);
 const idx = data.entries.findIndex(
   (e) => e && typeof e.path === "string" && expand(e.path) === target
 );
 const base = idx >= 0 ? { ...data.entries[idx] } : {};
-base.path = displayPath;
+base.path = storedPath;
 if (exclude.length > 0) base.exclude = exclude;
 else delete base.exclude;
 
@@ -101,7 +100,7 @@ try {
   throw err;
 }
 console.log(
-  `configured ${configPath} -> ${displayPath}` +
+  `configured ${configPath} -> ${storedPath}` +
     (exclude.length ? ` (exclude: ${exclude.join(", ")})` : "")
 );
 ' -- "$agy_config" "$skills_dir" "$HOME" "$AGY_EXCLUDE"

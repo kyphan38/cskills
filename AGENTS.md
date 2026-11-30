@@ -23,10 +23,11 @@ without per-agent copies:
 - Public repo: never include keys, tokens, project IDs or personal data.
 
 ### `SKILL.md` frontmatter
-- **Single-line YAML only** (`key: value`, one per line; no `>-` or `|` blocks),
-  because `src/lib/md.ts` parses frontmatter line by line without stripping
-  quotes. Leave values unquoted unless YAML requires quoting (for example, when
-  a value contains `: `).
+- **Valid single-line YAML only** (`key: value`, one per line; no `>-` or `|`
+  blocks), because `src/lib/md.ts` parses frontmatter line by line and
+  Antigravity uses a strict YAML parser (invalid YAML causes Antigravity to
+  silently skip the skill). Always quote values that contain `: ` or start with
+  `[` / `{` (use single quotes when the value contains double quotes).
 - Required by both agents:
   - `name`: lowercase kebab-case, must match the folder name exactly.
   - `description`: non-empty, plain English; states what the skill does and

@@ -1,7 +1,7 @@
 ---
 name: anki-cleanup
 description: Clean the current folder of files that the anki skills generated (_raw.txt, _cards.txt, saved transcripts, tsv exports, old leftovers) once their cards are in Anki. Moves them to the macOS Trash and never touches the user's own files. Use when the user asks to clean up Anki files or runs /anki-cleanup.
-argument-hint: [folder] [deck name]
+argument-hint: "[folder] [deck name]"
 allowed-tools: Bash(python3 *)
 ---
 

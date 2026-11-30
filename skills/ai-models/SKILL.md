@@ -1,7 +1,7 @@
 ---
 name: ai-models
 description: Check which Gemini model and thinking level every AI task in the ws/app apps uses, test new or cheaper models side by side on the apps' real prompts (~/ws/app/upkeep/ai-evals), and recommend per task whether to keep, move down or move up. Use when Google ships a new Gemini model, when prices change, when the user wants to cut AI cost, or runs /ai-models.
-argument-hint: [new model ids, e.g. gemini-4-neon gemini-4-carbon]
+argument-hint: "[new model ids, e.g. gemini-4-neon gemini-4-carbon]"
 allowed-tools: Bash(npm run *), Bash(node *), Bash(git *)
 ---
 
