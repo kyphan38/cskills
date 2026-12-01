@@ -51,6 +51,8 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
   background: var(--bg);
   color: var(--ink);
   -webkit-text-size-adjust: 100%;
@@ -58,9 +60,30 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  max-width: 100%;
   background: var(--bg);
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+
+/* Below 16px, iOS Safari zooms on focus and unlocks sideways pan. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 ::selection {
