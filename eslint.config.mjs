@@ -6,7 +6,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   // skills/synced/ holds skills copied in from claude.ai as they are; they are not this site's code.
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "skills/synced/**"]),
+  globalIgnores([".claude/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "skills/synced/**"]),
 ]);
 
 export default eslintConfig;
