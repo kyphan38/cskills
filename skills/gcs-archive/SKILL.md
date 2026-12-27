@@ -37,6 +37,7 @@ If `~/.config/gcs-archive/config.json` does not exist:
 - Path layout: `<year>/<year>_<category>/<year>_<category>_<name>[/<year>_<category>_<name>_<subname>].zip`
 - Underscore `_` separates hierarchy levels; every child folder repeats its full parent prefix (for example: `2026/2026_trip/2026_trip_tokyo` or `2026/2026_friend/2026_friend_dinner/2026_friend_dinner_ramen`).
 - Hyphen `-` separates words within a segment, always lowercase ASCII kebab-case with no Vietnamese diacritics.
+- For multi-day trips split by day, zero-pad day numbers (`d01`..`d10`) so alphabetical order matches chronological order (for example: `2026_trip_mien-bac_d01-sg-hn`).
 - Reuse categories already present in `mirror_dir` and the bucket (such as `trip`, `family`, `friend/dinner`, `friend/event`, `work/<org>`, `self`, `pet`, `misc`).
 - **Collision rule (ARCHIVE-safe):** never overwrite an existing `.zip` in GCS (`ARCHIVE` storage has a 365-day minimum retention charge). When adding a new batch to an ongoing folder that already exists on GCS (such as `<year>_self_misc` or `<year>_work_<org>_misc`), append `_YYYY-MM` using the batch month (for example `2026_self_misc_2026-12`).
 
@@ -49,10 +50,10 @@ If `~/.config/gcs-archive/config.json` does not exist:
 ## Phase 1: Review (Read-Only)
 
 1. Determine `source_dir` (from argument or `default_source_dir`).
-2. Scan every folder in `source_dir`: count non-hidden files, check folder size (`du -sh`), and inspect capture dates (`mdls -name kMDItemContentCreationDate` on macOS, falling back to file `mtime`) to determine the target `<year>`.
+2. Scan every folder in `source_dir` (or flat files directly in `source_dir` if not yet grouped into subfolders): count non-hidden files, check folder size (`du -sh`), and inspect capture dates (`mdls -name kMDItemContentCreationDate` on macOS, **converted from UTC to local timezone** such as `+07:00` before extracting `YYYY-MM-DD`, falling back to file `mtime`) to determine the target `<year>` and daily ranges. Note any Apple Photos sidecars (`.AAE`, `.DAT`), mixed camera/AirDrop filename sequences, Live Photo pairs (`.HEIC`/`.JPG` + `.MOV`), or malformed filenames. If the user provides a trip itinerary, map days accordingly (optionally spot-checking GPS via `mdls` `kMDItemLatitude`/`kMDItemLongitude`).
 3. Inspect existing objects in `<bucket>/` (`gcloud storage ls -r <bucket>/`) and folders in `<mirror_dir>`. Note any objects already on GCS that are missing from `<mirror_dir>` or `_index/zips.csv`.
 4. Present a concise review table in Vietnamese with columns: `#`, `Folder`, `Files / Size`, `Dates`, `Proposed GCS Path`, `Notes / Questions`.
-5. List any open questions (ambiguous category, naming choice, suffix choice) and **stop to wait for the user's confirmation**.
+5. List any open questions (ambiguous category, naming choice, suffix choice, whether to delete `.AAE`/`.DAT` sidecars, whether to chronologically rename mixed AirDrop files, and whether to pause after local organization for manual photo filtering before running Phase 2) and **stop to wait for the user's confirmation**.
 
 ## Phase 2: Run (After Approval)
 
@@ -61,9 +62,13 @@ Scripts live in `<skill-dir>/scripts/`. Pass explicit paths; never hardcode user
 1. **Pre-flight checks:**
    - Verify free disk space on the parent of `zips_dir` (`df -m`) is at least source size + 500 MB.
    - Verify none of the target `.zip` paths exist on `<bucket>/`. If any target already exists, stop and ask the user for a different suffix.
-2. **Reorganize `source_dir`:**
-   - Move each source folder into `<source_dir>/<target_rel>`.
-   - Verify total non-hidden file count matches Phase 1 (re-count right before moving in case the user added files during review).
+   - Verify `zips_dir` has no leftover `.zip` files from an earlier batch (otherwise `verify-zips.py` fails on orphan zips). If leftover zips exist, use a batch-specific `--out` directory (for example `~/Downloads/<batch>-zips`) or ask the user before clearing them.
+2. **Reorganize & prepare `source_dir`:**
+   - Move each source folder (or split flat-folder files by local capture date after pre-validating no collisions) into `<source_dir>/<target_rel>`.
+   - If approved, delete Apple Photos sidecar files (`.AAE`, `.DAT`, case-insensitive) and verify `0` remain.
+   - If approved, chronologically rename mixed camera/AirDrop files (`IMG_0001.<ext>`…): group files by `(folder, original_stem)` so Live Photo pairs (`.HEIC`/`.JPG` + `.MOV`) share the same `IMG_NNNN` number; sort by `(folder, min_local_capture_dt, original_stem)`; use a **two-phase rename** (`orig -> .__tmp_rename_<seq>_<orig> -> IMG_NNNN.<ext>`) to avoid collisions while preserving `mtime`/EXIF; verify `0` leftover temp files, unchanged counts, and monotonic capture timestamps in alphabetical order.
+   - If the user wants to filter photos manually before archiving, stop here and continue from step 3 when they confirm ready.
+   - Verify total non-hidden file count matches Phase 1 (re-count right before moving/zipping in case the user added or filtered files).
 3. **Create store-only zips:**
    - Dry-run: `bash <skill-dir>/scripts/zip-events.sh --src "<source_dir>" --out "<zips_dir>"` and confirm the listed zips match the approved targets.
    - Execute: `bash <skill-dir>/scripts/zip-events.sh --src "<source_dir>" --out "<zips_dir>" --run` (`zip -0 -r -X`, skipping `.DS_Store`).
@@ -74,7 +79,7 @@ Scripts live in `<skill-dir>/scripts/`. Pass explicit paths; never hardcode user
    - Upload each zip individually to its exact destination:
      `gcloud storage cp -n "<zips_dir>/<rel>.zip" "<bucket>/<rel>.zip"`
    - Do not use `cp -r` (prevents accidental nested folders or uploading `_verify-report.txt`).
-   - Verify all uploaded objects with `gcloud storage ls -L` against local file size, base64 MD5, and `Storage Class: ARCHIVE`.
+   - Verify all uploaded objects with `gcloud storage ls -L` against local file size, base64 MD5, and `Storage Class: ARCHIVE` (quote GCS glob wildcards in `zsh`, for example `'gs://bucket/path/*.zip'`).
 6. **Sync local empty-folder mirror (`mirror_dir`):**
    - Create empty directories (`mkdir -p`) in `<mirror_dir>` for every newly uploaded folder plus any existing GCS folder missing locally. Never copy media files into `<mirror_dir>`.
 7. **Update `<bucket>/_index/` in `STANDARD` class:**
@@ -95,3 +100,4 @@ Scripts live in `<skill-dir>/scripts/`. Pass explicit paths; never hardcode user
 - Always pass `--storage-class=STANDARD` when uploading `_index/*` files so they do not inherit the bucket's `ARCHIVE` default.
 - Never upload `_verify-report.txt` or use recursive `cp -r` for zip uploads.
 - Never delete local `<source_dir>` or `<zips_dir>` automatically.
+- Always convert `mdls` `kMDItemContentCreationDate` from UTC to local timezone before bucketing by date; when renaming files, always use two-phase rename and keep Live Photo pairs (`.HEIC`/`.JPG` + `.MOV`) on the same basename.

@@ -17,9 +17,9 @@ Bạn mới chép một loạt thư mục ảnh và video đặt tên nhanh (ví
 
 ## Các bước
 
-1. **Quét & Review**: đọc ngày chụp (`mdls` / `mtime`), số file, dung lượng từng thư mục; đối chiếu cấu trúc hiện có trên GCS để phát hiện trùng tên hoặc thư mục bị lệch với mirror ở local
+1. **Quét & Review**: đọc ngày chụp (`mdls` / `mtime`), số file, dung lượng từng thư mục; ngày chụp được đổi sang giờ địa phương; đối chiếu cấu trúc hiện có trên GCS để phát hiện trùng tên hoặc thư mục bị lệch với mirror ở local
 2. **Chốt tên**: bạn duyệt hoặc sửa lại bảng đường dẫn đề xuất (thư mục trùng đợt cũ sẽ tự thêm hậu tố `_YYYY-MM` thay vì ghi đè)
-3. **Sắp xếp & Nén**: di chuyển thư mục về đúng cấu trúc năm/nhóm rồi chạy `zip-events.sh` (`zip -0 -r -X`, bỏ `.DS_Store`)
+3. **Sắp xếp & Nén**: di chuyển thư mục về đúng cấu trúc năm/nhóm; nếu bạn đồng ý thì xóa file phụ của Apple Photos (`.AAE`, `.DAT`), đổi tên ảnh lẫn lộn theo thứ tự chụp, và dừng lại để bạn tự lọc ảnh; sau đó chạy `zip-events.sh` (`zip -0 -r -X`, bỏ `.DS_Store`)
 4. **Kiểm tra CRC**: chạy `verify-zips.py` ở chế độ full để so từng file trong `.zip` với file gốc
 5. **Đẩy lên GCS**: upload từng file `.zip` với cờ `-n` (không ghi đè), đối chiếu lại dung lượng, MD5 và class `ARCHIVE` trên bucket
 6. **Đồng bộ mirror & `_index/`**: tạo thư mục rỗng tương ứng trong local mirror, cập nhật `folders.txt`, `zips.csv`, `files.csv` và upload lại với class `STANDARD`
@@ -28,6 +28,7 @@ Bạn mới chép một loạt thư mục ảnh và video đặt tên nhanh (ví
 
 - Cấu trúc: `<year>/<year>_<category>/<year>_<category>_<name>.zip`
 - Dấu `_` ngăn cách các cấp thư mục (thư mục con lặp lại toàn bộ tiền tố cha); dấu `-` (chữ thường, không dấu) ngăn cách các từ trong cùng một cấp
+- Chuyến đi nhiều ngày chia theo ngày thì đánh số hai chữ số (`d01`, `d02`) để sắp xếp đúng thứ tự
 - Khi backup thêm đợt mới cho một nhóm đã có file `.zip` trên GCS (như `self_misc` hoặc `work_<org>_misc`), gắn thêm hậu tố `_YYYY-MM` để không ghi đè dữ liệu `ARCHIVE` cũ
 
 ## Ví dụ
