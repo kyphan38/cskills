@@ -27,6 +27,8 @@ Repo: `~/ws/app/upkeep`. Reply in the user's chat language, in simple words.
 - `~/.claude/usage-data/report.html`: what goes wrong, suggested features.
 - `~/.claude/usage-data/facets/*.json`: `friction_detail` of the last 30 days, to find
   causes that happen more than once.
+- Skills that ran, and their cost in the session. Heavy means more than twice that
+  skill's usual cost. With fewer than 3 earlier runs, there is no usual cost yet.
 - The rules and settings a suggestion would change, so you do not suggest what is
   already there. If a rule exists but is not followed, say that.
 
@@ -46,8 +48,25 @@ model strength, effort, context limits or instructions so far that quality drops
 not suggest widening permissions or weakening guards just to be asked less. Do not
 repeat a rejected suggestion unless its numbers got clearly worse.
 
+### Changes to skills and rules (the learning loop)
+
+A lesson becomes a suggested edit only when the same root cause came back:
+
+- a skill: 2 different sessions within 90 days,
+- a general rule (`AGENTS.md`, `CLAUDE.md`): 3 different sessions within 30 days,
+- lost data, a leaked secret or runaway quota: once is enough.
+
+Below that, only write it in the log as an observation. Then:
+
+1. Look for a rule that already covers it. If there is one and it was ignored, suggest a
+   script, hook or setting that blocks the mistake, not more text.
+2. At most one edit per file per review, about 10 lines. Remove about as much as you add.
+3. Name the number that should get better, and its value today.
+
+Never edit a skill or a rule without the user's yes, also when it looks obvious.
+
 Compare with the last review: say which approved changes helped, which did nothing and
-should be undone.
+should be undone. An edit older than 30 days whose number is no better: suggest undoing it.
 
 Then ask which numbers to apply. Change nothing before the answer.
 
@@ -56,9 +75,16 @@ Then ask which numbers to apply. Change nothing before the answer.
 Apply only the approved ones, each as a small change in its own repo. Check
 `git status` first and stage explicit paths. Commit or push only if the user says so.
 Suggestions about the user's own habits need no file change.
+When a skill changes, update its `guide.md` too.
 
 ## 5. Log
 
 Append to `reports/usage-review-log.md` (local, git-ignored): date, 30-day cost per
-tool, the three scores, the three check values, outcome counts, top friction, then each suggestion with
+tool, the three scores, the check values, outcome counts, top friction, then each suggestion with
 approved or rejected. Numbers and short labels only, no chat content.
+
+Keep three lists at the end of the file up to date:
+
+- **Observations:** root cause, session dates, count.
+- **Active edits:** date, file, the number to improve and its value then, date to check.
+- **Rejected or undone:** what and why, so it is not suggested again.

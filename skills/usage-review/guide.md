@@ -18,8 +18,9 @@ Khoảng mỗi tháng một lần, hoặc khi bạn thấy tốn quota, hay ph�
 1. Đọc lần đánh giá trước, chạy lại dashboard và insights
 2. Xem 3 điểm (Results, Thrift, Few bugs), tìm chỗ tốn và lỗi lặp lại
 3. Đưa tối đa 5 gợi ý, ghi rõ được gì và đánh đổi gì
-4. Chờ bạn chọn, chỉ làm cái được duyệt
-5. Ghi lại để lần sau so sánh
+4. Lỗi lặp lại đủ số lần thì đề xuất sửa skill hoặc luật (2 session cho skill, 3 session cho luật chung)
+5. Chờ bạn chọn, chỉ làm cái được duyệt
+6. Ghi lại, sau 30 ngày kiểm tra: không tốt hơn thì đề xuất hoàn tác
 
 ## Ví dụ
 
@@ -39,4 +40,5 @@ Bạn duyệt số nào?
 
 - Gợi ý ở mức vừa phải, không ép tối ưu làm giảm chất lượng
 - Không gợi ý nới quyền hay tắt bảo vệ
+- Mỗi lần tối đa 1 lần sửa cho mỗi file, khoảng 10 dòng, và luôn cần bạn duyệt
 - Báo cáo có nội dung chat nên chỉ để trên máy
