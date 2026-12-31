@@ -68,7 +68,7 @@ def main():
     args = ap.parse_args()
 
     deck = '"deck:%s"' % args.deck.replace('"', "")
-    topic = re.sub(r'["\\*:]', " ", args.topic).strip()
+    topic = re.sub(r'["\\*:\s]+', " ", args.topic).strip()
     if not topic:
         sys.exit("Give a topic, for example: weak.py kubernetes")
     try:
@@ -81,6 +81,8 @@ def main():
 
     if not cards:
         sys.exit(f'No cards about "{topic}" in Anki.')
+    if not any(c["deckName"].split("::")[0] == args.deck.split("::")[0] for c in cards):
+        print(f'Nothing in "{args.deck}", so these come from other decks.')
     cards.sort(key=lambda c: rank(c, again))
     studied = sum(1 for c in cards if c["reps"])
     print(f"{len(cards)} cards, {studied} studied, {len(again)} answered Again in the last 30 days\n")

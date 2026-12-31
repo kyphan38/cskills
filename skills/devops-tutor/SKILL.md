@@ -66,7 +66,7 @@ These are parts of one explanation, not a form to fill in. If space is short, ke
 picture and the real case and cut the rest.
 
 Each area is easiest to picture in its own way: follow the packet in networking, compare code, state and
-real resources in Terraform, read Events in Kubernetes. Before the first answer in an area, read its
+real resources in Terraform, read the Pod's state and Events in Kubernetes. Before the first answer in an area, read its
 section in `<skill-dir>/references/by-topic.md` (what to follow, what output to read, what
 people mix up, a small lab). Use the same section for Check, Quiz and Mock.
 
@@ -88,8 +88,12 @@ Example of the level to aim for ("readiness vs liveness probe?"):
 
 > Readiness hỏi "gửi request vào được chưa?". Liveness hỏi "có cần restart không?".
 >
+> Giống health check của target group (NLB, ALB): readiness fail thì Pod bị rút khỏi danh
+> sách nhận traffic, nhưng không bị tắt. Liveness thì target group không có: nó restart
+> container.
+>
 > Ví dụ app mất 40 giây để nạp cache. Trong lúc đó readiness fail, nên Service chưa
-> gửi traffic vào Pod, nhưng container vẫn chạy tiếp:
+> gửi traffic vào Pod, nhưng container vẫn chạy tiếp (output mẫu của `kubectl get pods`):
 > ```
 > NAME    READY   STATUS    RESTARTS
 > web-1   0/1     Running   0
@@ -97,6 +101,9 @@ Example of the level to aim for ("readiness vs liveness probe?"):
 > `0/1` là chưa ready, `RESTARTS 0` là không bị restart. Nếu bạn đặt liveness kiểm tra
 > đúng điều đó với thời gian quá ngắn, kubelet sẽ restart container trước khi nạp xong,
 > rồi lặp lại mãi: `RESTARTS` cứ tăng.
+>
+> Thử nghĩ: database bị chậm 5 phút, app vẫn sống nhưng chưa trả lời được. Bạn muốn probe
+> nào fail, và vì sao?
 
 ## Check
 
@@ -124,8 +131,9 @@ answering.
    Anki closed, or no cards: make your own questions and say so.
 2. Ask ONE question, then stop and wait. Turn the card into an open question or a small
    scenario. Do not show the four options or the card's answer.
-3. They answer in English (any language is fine if they prefer). Reply as in Check,
-   then explain what was missing as in Explain, kept short.
+3. They answer in English (any language is fine if they prefer). Reply as in Check.
+   If they missed the idea itself, add one short picture or case. Do not run the whole Explain
+   shape here: the next quiz question is the only question.
 4. Next question: harder after a good answer, the same idea from another side after
    a weak one. Stop after 5 unless they want more, then do Recap.
 
@@ -176,5 +184,6 @@ Offer this in one line when a long session seems to be ending.
 
 ## Length
 
-A small question: under about 150 words plus one example. A normal concept: about one
+A small question: about 150 to 200 words plus the output, and
+one case can also be the picture. A normal concept: about one
 screen. Offer to go deeper instead of writing everything at once.

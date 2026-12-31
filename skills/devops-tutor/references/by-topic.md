@@ -31,7 +31,8 @@ follow the request or the change, and use each area's section as you reach it.
 - **Follow:** one packet or one connection, hop by hop. At each hop say the source and
   destination IP and port, and what changed (NAT, TLS end, new connection).
 - **Picture:** draw the path as one line, and mark where it can be dropped or refused.
-- **Read:** `ip route get <ip>`, `sudo ss -tnp`, `curl -v`, `sudo tcpdump -n`. Compare the two failures:
+- **Read:** `ip route get <ip>`, `sudo ss -tanp` (`-a` also shows listening and
+  TIME-WAIT), `curl -v`, `sudo tcpdump -n`. Compare the two failures:
   "refused" (a reset came back) and "timeout" (nothing came back).
 - **Mixed up:** L4 vs L7 load balancer; security group (stateful) vs network ACL
   (stateless); listening on `127.0.0.1` vs `0.0.0.0`; TIME_WAIT vs CLOSE_WAIT.
@@ -53,7 +54,7 @@ follow the request or the change, and use each area's section as you reach it.
   decide how much it uses, image layers are its files.
 - **Read:** the same process from inside (`ps` shows PID 1) and from the host (another PID).
   `docker inspect` for exit code and `OOMKilled`.
-- **Mixed up:** image vs container; `CMD` vs `ENTRYPOINT`; `EXPOSE` vs `-p`; a container vs a VM; exit
+- **Mixed up:** `CMD` vs `ENTRYPOINT`; `EXPOSE` vs `-p`; exit
   137 (SIGKILL) vs 143 (SIGTERM).
 - **Lab:** start `lab-web`, compare its PID inside and on the host, stop it, read the exit
   code, remove it.
@@ -66,10 +67,12 @@ follow the request or the change, and use each area's section as you reach it.
   state, then fix the difference. If they know AWS: Deployment is close to an ASG, a
   Service to an internal load balancer, a probe to a target group health check. Say where
   each one stops being true.
-- **Read:** always in this order: `kubectl get` (STATUS, READY, RESTARTS), `describe` (Events, at the
-  bottom), then `logs` and `logs --previous`.
-- **Mixed up:** requests (for scheduling, CPU share when the node is busy, and who is evicted
-  first) vs limits (the hard maximum while running); CPU over the limit is
+- **Read:** always in this order: `kubectl get` (STATUS, READY, RESTARTS), `describe` (State and Last
+  State with the reason and exit code, then Events at the bottom), then `logs` and `logs --previous`.
+  `OOMKilled` shows in Last State, not in Events.
+- **Mixed up:** requests (for scheduling, and CPU share when the node is busy) vs limits (the
+  hard maximum while running); killed at its own memory limit vs evicted because the node is
+  short of memory (Pods using more than their request go first, then lower priority); CPU over the limit is
   slowed, memory over the limit is killed; Pending vs ContainerCreating vs CrashLoopBackOff;
   readiness vs liveness.
 - **Lab:** a local `kind` cluster. Break one thing on purpose (wrong image name, wrong Service
@@ -82,7 +85,7 @@ follow the request or the change, and use each area's section as you reach it.
 - **Read:** the `plan` symbols: `+` create, `~` change in place, `-` destroy, `-/+` replace. For a
   replace, point at the line marked `# forces replacement`.
 - **Mixed up:** `count` vs `for_each` when an item is removed from the middle; drift vs a code
-  change; removing from state vs destroying; variables vs locals.
+  change; removing from state vs destroying.
 - **Lab:** no cloud account needed: the built-in `terraform_data` resource. Change `input` (updates in
   place), then `triggers_replace` (replaces).
 
@@ -124,7 +127,7 @@ follow the request or the change, and use each area's section as you reach it.
   them. Secret: where it is made, stored, used, rotated and logged.
 - **Read:** `openssl s_client -connect <host>:443 -servername <host> </dev/null` for certificates; the package, fixed
   version and path in a scanner report.
-- **Mixed up:** authentication vs authorization; encoding vs encryption vs hashing vs signing; TLS vs
+- **Mixed up:** encoding vs encryption vs hashing vs signing; TLS vs
   mTLS; CVSS score vs real risk here.
 - **Lab:** defensive and local only: `printf hello | base64`, then decode it with no key, to show that
   base64 protects nothing.
@@ -137,7 +140,7 @@ follow the request or the change, and use each area's section as you reach it.
 - **Calculate:** KV cache per token = 2 x layers x KV heads x head size x bytes per value. For
   32 layers, 8 KV heads, head size 128, 2 bytes: 131,072 bytes, 128 KiB per token, about
   1 GiB for 8,192 tokens. This is an estimate for one sequence.
-- **Mixed up:** compute-bound vs memory-bandwidth-bound; throughput vs latency; high GPU utilization
+- **Mixed up:** compute-bound vs memory-bandwidth-bound; high GPU utilization
   vs work done well; quantization vs smaller context.
 - **Lab:** usually a calculation instead of a GPU. Name the engine version for any flag.
 
