@@ -22,6 +22,21 @@ Bạn muốn hiểu một khái niệm DevOps, SRE, cloud hoặc AI infra, muố
 - Dán một lệnh hoặc log để học: skill hỏi bạn đoán trước một lần, rồi mới giải thích
 - Chưa hiểu thì nói "chưa hiểu": skill đổi ví dụ khác, không lặp lại câu cũ
 
+## Mỗi mảng giải thích một kiểu
+
+| Mảng | Đi theo |
+|---|---|
+| Linux | Một process từ lúc chạy tới lúc thoát |
+| Networking, DNS | Một gói tin hoặc một tên miền qua từng chặng |
+| Containers | Một process, nhìn từ trong container và từ máy chủ |
+| Kubernetes | Một Pod từ `kubectl apply` tới lúc chạy, đọc Events |
+| Terraform | Một resource ở ba nơi: code, state, thực tế |
+| CI/CD, Git | Một commit từ lúc push tới production |
+| AWS | Một API call qua IAM, hoặc một request qua VPC |
+| Observability | Một lỗi từ alert tới log, có phép tính |
+| Security | Kẻ tấn công hoặc một secret |
+| LLM serving | Một request qua prefill và decode, có phép tính |
+
 ## Ví dụ
 
 ### Hỏi một khái niệm

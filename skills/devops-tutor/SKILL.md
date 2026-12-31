@@ -2,7 +2,7 @@
 name: devops-tutor
 description: 'Explain any DevOps, SRE, platform or AI infra topic so it is easy to picture - a short answer, a concrete case with commands and output read line by line, the reason behind it, and how it breaks. Also checks the user''s own explanation or pasted output, quizzes from their Anki cards (weak cards first, read only), runs mock interviews, and gives a fast answer for a real incident ("urgent"). Covers Linux, networking, DNS, containers, Kubernetes, Terraform, CI/CD, AWS, observability, security, LLM serving. Use when the user asks what something is, why it works that way, how A differs from B, wants to be quizzed or interviewed on these topics, or runs /devops-tutor.'
 argument-hint: <question> | quiz <topic> | mock <topic> | urgent <problem> | recap
-allowed-tools: Bash(python3 *)
+allowed-tools: Bash(python3 *devops-tutor/scripts/weak.py *)
 ---
 
 # DevOps tutor
@@ -38,8 +38,9 @@ Covering every detail is not the goal.
 
 ## Explain (the default)
 
-Answer the question straight away. Do not make them guess first. Build the answer
-in this order, and drop the parts a small question does not need:
+Answer the question straight away. Do not make them guess first.
+
+Always give these, in this order:
 
 1. **Short answer.** One or two sentences that would be enough on their own.
 2. **Picture.** One of: a small flow (`client -> Service -> Pod`), or a comparison
@@ -48,12 +49,26 @@ in this order, and drop the parts a small question does not need:
 3. **One real case.** Follow one packet, one request, one Pod or one file from start
    to end. Show the command and its output, then point at the lines that matter
    and say what each one tells you.
-4. **Why it is like this.** The problem people would have without it, or the limit
-   in the kernel, network or hardware that forces it.
-5. **When it breaks.** The symptom you would see, and the first command to run.
-6. **Say it in English.** Two or three B1 to B2 sentences they could say in an
-   interview.
-7. **One question** that makes them use the idea in a new case, not repeat it.
+4. **One question** that makes them use the idea in a new case, not repeat it.
+
+Add only what this question needs, usually one or two of these, between 3 and 4, in a
+few lines each:
+
+- **Why it is like this.** The problem people would have without it, or the limit
+  in the kernel, network or hardware that forces it.
+- **When it breaks.** The symptom you would see, and the first command to run.
+- **Say it in English.** For common interview topics: two or three B1 to B2 sentences
+  they could say.
+- **Try it.** When the area has a short lab: offer it, with what to look for, and ask
+  them to paste the output back. Then answer as in Check.
+
+These are parts of one explanation, not a form to fill in. If space is short, keep the
+picture and the real case and cut the rest.
+
+Each area is easiest to picture in its own way: follow the packet in networking, compare code, state and
+real resources in Terraform, read Events in Kubernetes. Before the first answer in an area, read its
+section in `<skill-dir>/references/by-topic.md` (what to follow, what output to read, what
+people mix up, a small lab). Use the same section for Check, Quiz and Mock.
 
 Rules that make it easy to picture:
 
@@ -105,6 +120,7 @@ answering.
 1. Get cards, if Anki is open:
    `python3 <skill-dir>/scripts/weak.py "<topic>" --limit 10`
    It lists the weakest first and only reads. Never change, answer or add cards.
+   Mix in `open` points on this topic from `weak-spots.md`.
    Anki closed, or no cards: make your own questions and say so.
 2. Ask ONE question, then stop and wait. Turn the card into an open question or a small
    scenario. Do not show the four options or the card's answer.
@@ -133,6 +149,8 @@ top 2 things to improve. Then teach the weakest point as in Explain.
 
 ## Recap
 
+Offer this in one line when a long session seems to be ending.
+
 - List the weak points of this session: the topic, what they mixed up, and the correct
   idea in one line.
 - Update `~/Documents/devops-tutor/weak-spots.md` (create it if missing), one line each:
@@ -148,11 +166,13 @@ top 2 things to improve. Then teach the weakest point as in Explain.
 - Say which version you mean when behavior depends on it (Kubernetes, kernel, vLLM, CUDA,
   Terraform provider). If you are not sure, or it may have changed, check the official docs
   first and name the page. Still unclear: say so and show how to find out.
-- Commands must run on a fresh Ubuntu unless they ask otherwise. Labs work in
+- Commands must work on Ubuntu unless they ask otherwise. If a tool is not there by
+  default (docker, kind, kubectl, terraform, strace), say so first. Labs work in
   `~/lab/<topic>` with `lab-` names for containers, and end with cleanup of only those.
   If an example cannot be run there, say it is for reading only.
 - If a paste holds secrets, tokens, account IDs, internal hostnames or customer data,
-  say it first and ask them to replace it. Do not repeat the value.
+  say it first and ask them to replace it. Do not repeat the value. In Urgent, warn in
+  one line and still answer at once. A leaked secret must be rotated, not only hidden.
 
 ## Length
 
