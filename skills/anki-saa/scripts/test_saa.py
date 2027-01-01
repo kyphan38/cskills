@@ -5,6 +5,7 @@ from saa import answer_html, clean_srt, clean_title, parse, ranges, term_regex
 CARD = """## 0007.1 | scenario | secure | iam
 Q: What happens?
 A: Access is denied.
+E: No policy allows it.
 S: Lesson 0007
 """
 
@@ -55,6 +56,19 @@ class Saa(unittest.TestCase):
         f = parse(text)[0][0]["fields"]
         self.assertEqual(f["Front"], "What happens?")
         self.assertTrue(f["Answer"].startswith("<table>") and f["Answer"].endswith("</table>"))
+
+    def test_dropdown_keeps_code_spaces(self):
+        text = CARD.replace("S: L", "X: Policy:\n> {\n>   \"Effect\": \"Deny\"\n>\n> }\nIt is **denied**.\nC: new user\nS: L")
+        card = parse(text)[0][0]
+        self.assertEqual(card["warn"], [])
+        source = card["fields"]["Source"]
+        self.assertIn('<div>Policy:</div><pre><code>{\n  "Effect": "Deny"\n\n}</code></pre><div>It is <b>denied</b>.</div>', source)
+        self.assertIn("Exam clue", source)
+        self.assertTrue(source.endswith("</details>Lesson 0007"))
+
+    def test_dropdown_warnings(self):
+        warn = parse(CARD.replace("E: No policy allows it.", "X:\n> " + "x" * 61))[0][0]["warn"]
+        self.assertEqual(len(warn), 2)
 
     def test_table(self):
         self.assertEqual(answer_html(["| A | B |", "| 1 | 2 |"]),

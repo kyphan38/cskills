@@ -42,16 +42,25 @@ Q: A bad deployment corrupts data in an RDS database. The team has a read replic
 A: Use **point-in-time recovery** to restore to just before the deployment.
 T: Do not promote the replica. The bad data was probably copied there too.
 V: corrupt = làm hỏng dữ liệu
+E: A read replica copies every change, so it copies bad writes too. Backups keep the past, so RDS can rebuild the database as it was at the time you choose.
+X:
+> 14:00  bad deployment changes the orders table
+> 14:01  the replica has the same bad data
+> 14:30  restore to 13:59 -> new DB instance with good data
+C: **accidental delete** or **corrupted data** points to backups, not replicas.
 S: Lesson 0202, 0203. RDS docs: Point-in-time recovery
 ```
 
 ```output
 Mặt trước: tình huống
-Mặt sau: Answer (phần tự chấm), Why, Trap, Words, nguồn
+Mặt sau: Answer (phần tự chấm), Why, Trap, Words
+Bấm để mở: Explain, Example, Exam clue
+Cuối thẻ: nguồn
 ```
 
 ## Lưu ý
 
+- Phần Explain + example mặc định đóng, chỉ mở khi trả lời sai hoặc chưa hiểu
 - Thẻ chỉ vào Anki sau khi bạn duyệt
 - Mỗi lần khoảng 6 đến 10 thẻ. Ý không làm thẻ vẫn được ghi lại kèm lý do trong file `_points.md`
 - Phụ đề có thể sai và khóa học có thể cũ, nên con số, mã hóa, backup và giá trị mặc định luôn được kiểm tra với tài liệu AWS. Thẻ khác với khóa học có tag `updated`

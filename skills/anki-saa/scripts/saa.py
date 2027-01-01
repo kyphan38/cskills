@@ -21,6 +21,9 @@ Card format (blank line between cards):
   W: why (optional)
   T: trap, why the tempting choice is wrong (optional)
   V: hard word = Vietnamese meaning (optional, one per line)
+  E: explain, how it works (this and the next two open with a click)
+  X: example; lines that start with "> " are code and keep their spaces
+  C: exam clue, the words in a question that point to the answer
   S: lesson and doc page name
 
 Header: id | type | exam domain | service, then optional flags. The id picks
@@ -45,7 +48,7 @@ FIELDS = ["Id", "Front", "Answer", "Why", "Trap", "Words", "Source"]
 TYPES = {"scenario", "compare", "limit"}
 DOMAINS = {"secure", "resilient", "performance", "cost"}
 FLAGS = {"check", "extra", "updated"}
-MAX_ANSWER, MAX_TABLE, MAX_NOTE = 25, 40, 40
+MAX_ANSWER, MAX_TABLE, MAX_NOTE, MAX_EXPLAIN, MAX_CODE = 25, 40, 40, 70, 60
 
 FRONT = '<div class="q">{{Front}}</div>'
 BACK = (
@@ -57,7 +60,15 @@ BACK = (
 )
 CSS = BASE_CSS + """
 table { border-collapse: collapse; font-size: 17px; }
-td, th { border: 1px solid rgba(127,127,127,0.4); padding: 4px 8px; text-align: left; }"""
+td, th { border: 1px solid rgba(127,127,127,0.4); padding: 4px 8px; text-align: left; }
+.more { margin-bottom: 14px; padding: 10px 13px; border-radius: 12px; font-size: 16px; color: #141414;
+  border: 1.5px solid rgba(59,130,246,.45); background: rgba(59,130,246,.07); }
+.nightMode .more, .night_mode .more { color: #e6e6e6; }
+.more summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.more pre { white-space: pre; overflow-x: auto; }
+.h { margin: 12px 0 2px; font-size: 12px; font-weight: 700; letter-spacing: .06em;
+  text-transform: uppercase; color: #2563eb; }
+.nightMode .h, .night_mode .h { color: #7fb0ff; }"""
 
 
 # ---------- course ----------
@@ -126,6 +137,28 @@ def answer_html(lines):
     return "<table>" + "".join(trs) + "</table>" + (render(rest) if rest else "")
 
 
+def example_html(lines):
+    # "> " lines become one code block, the rest is normal text
+    out, code = [], []
+    for line in lines + [None]:
+        if line is not None and line.startswith(">"):
+            code.append(html.escape(line[1:].removeprefix(" "), quote=False))
+            continue
+        if code:
+            out.append("<pre><code>" + "\n".join(code) + "</code></pre>")
+            code = []
+        if line is not None:
+            out.append(f"<div>{inline(line)}</div>")
+    return "".join(out)
+
+
+def more_html(f):
+    parts = [("Explain", render(f["E"])), ("Example", example_html(f["X"])), ("Exam clue", render(f["C"]))]
+    body = "".join(f'<div class="h">{name}</div><div>{text}</div>' for name, text in parts if text)
+    title = "Explain + example" if f["X"] else "Explain"
+    return f'<details class="more"><summary>{title}</summary>{body}</details>' if body else ""
+
+
 def words(lines):
     return len([w for w in " ".join(lines).replace("|", " ").split() if re.search(r"\w", w)])
 
@@ -154,13 +187,17 @@ def parse(text):
         if not re.fullmatch(r"[a-z0-9-]+", svc):
             errors.append(f"{cid}: service must be lower-case with hyphens")
         errors += [f"{cid}: unknown flag '{f}'" for f in flags if f not in FLAGS]
-        f = {k: [] for k in "QAWTVS"}
+        f = {k: [] for k in "QAWTVEXCS"}
         key = None
         for line in lines[1:]:
-            m = re.match(r"^([QAWTVS]):\s?(.*)$", line)
+            m = re.match(r"^([QAWTVEXCS]):\s?(.*)$", line)
             if m:
                 key = m.group(1)
                 f[key].append(m.group(2).strip())
+            elif key == "X" and line.startswith(">"):
+                f[key].append(line.rstrip())
+            elif key == "X" and line.strip() and f[key][-1].startswith(">"):
+                f[key].append(line.strip())
             elif line.strip().startswith(("|", "$ ")) and key:
                 f[key].append(line.strip())
             elif line.strip() and key:  # a wrapped line continues the one above
@@ -181,13 +218,20 @@ def parse(text):
         f["V"] = [w.strip() for v in f["V"] for w in v.split(";") if w.strip()]
         if len(f["V"]) > 2:
             warn.append("more than 2 entries in V:")
+        if not f["E"]:
+            warn.append("no E:, add a short explanation")
+        if words(f["E"]) > MAX_EXPLAIN:
+            warn.append(f"explanation has {words(f['E'])} words (max {MAX_EXPLAIN})")
+        if any(len(l) - 2 > MAX_CODE for l in f["X"] if l.startswith(">")):
+            warn.append(f"code line over {MAX_CODE} characters, too wide for a phone")
         lesson = [f"lesson::{cid[:4]}"] if cid[0].isdigit() else []
         cards.append({
             "id": cid, "service": svc, "warn": warn,
             "tags": [f"type::{typ}", f"domain::{dom}", f"service::{svc}"] + lesson + flags,
             "fields": {"Id": cid, "Front": render(f["Q"]), "Answer": answer_html(f["A"]),
                        "Why": render(f["W"]), "Trap": render(f["T"]), "Words": render(f["V"]),
-                       "Source": inline(" ".join(f["S"]))},
+                       # Kept in Source: a new field in Anki would force a full sync
+                       "Source": more_html(f) + inline(" ".join(f["S"]))},
         })
     return cards, errors
 
@@ -308,6 +352,8 @@ def cmd_push(a):
     if MODEL not in anki("modelNames"):
         anki("createModel", modelName=MODEL, inOrderFields=FIELDS, css=CSS, isCloze=False,
              cardTemplates=[{"Name": "Card 1", "Front": FRONT, "Back": BACK}])
+    elif anki("modelStyling", modelName=MODEL)["css"] != CSS:
+        anki("updateModelStyling", model={"name": MODEL, "css": CSS})
     have = existing_notes()
     added = updated = 0
     for c in cards:
@@ -333,6 +379,7 @@ def cmd_preview(a):
         parts.append(f'<section class="card"><div class="s">{c["id"]} &middot; {html.escape(" ".join(c["tags"]))}</div>'
                      f'<div class="q">{f["Front"]}</div><hr><div class="a">{f["Answer"]}</div>{extra}'
                      f'<div class="s">{f["Source"]}</div></section>')
+    parts = [p.replace('<details class="more">', '<details class="more" open>') for p in parts]
     out.write_text('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
                    f"<title>{html.escape(out.stem)}</title><style>{CSS}\nbody {{ max-width: 720px; margin: 24px auto;"
                    " padding: 0 16px; background: #f3f3f3; }\n.card { padding: 18px; margin-bottom: 18px;"

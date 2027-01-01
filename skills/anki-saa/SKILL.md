@@ -112,6 +112,14 @@ Types, over the whole course: about 45% `scenario`, 30% `compare`, 25% `limit`
     W: RDS restores the data to a new DB instance.
     T: Do not promote the replica. The bad data was probably copied there too.
     V: corrupt = làm hỏng dữ liệu
+    E: A read replica copies every change, so it copies bad writes too. Backups
+       keep the past: a daily snapshot plus the transaction logs. RDS uses both
+       to rebuild the database as it was at the time you choose.
+    X:
+    > 14:00  bad deployment changes the orders table
+    > 14:01  the replica has the same bad data
+    > 14:30  restore to 13:59 -> new DB instance with good data
+    C: **accidental delete** or **corrupted data** points to backups, not replicas.
     S: Lesson 0202, 0203. RDS docs: Point-in-time recovery
 
 - Header: id (`<lesson>.<n>`), type, exam domain (`secure`, `resilient`,
@@ -137,9 +145,20 @@ Types, over the whole course: about 45% `scenario`, 30% `compare`, 25% `limit`
 
 - Service tag: the short name as in `services.txt`, without AWS or Amazon. For
   two services, use the one that is the answer.
-- A wrapped line joins the line above, so no multi-line code. Use a short
-  `` `code` `` part instead.
+- A wrapped line joins the line above. Multi-line code goes only in `X:`, each
+  line starting with `> `, at most 60 characters.
 - `W`: 1 or 2 sentences. `T`: one sentence, only when people really mix it up.
+- `E`, `X`, `C` are in a part that is closed until the user clicks it. It is for
+  cards they got wrong or do not understand, so it must teach, not repeat `A`
+  and `W`.
+  - `E`: every card. How it works inside, 40 to 65 words.
+  - `X`: one concrete case: a policy, a command with its real output, a small
+    diagram, a timeline or a cost sum. Use realistic values and the example
+    account ids from AWS docs. Leave it out if it would be forced.
+  - `C`: the words in an exam question that point to this answer. Leave it out
+    if there is no clear clue.
+  - Check these parts against the docs like the rest (see "Facts"). A point the
+    user must remember goes in `A` or gets its own card, never only here.
 - One idea per card. One card must not give away the answer of another.
 
 Before showing them, read each card as an exam writer: is another answer also
