@@ -1,7 +1,6 @@
 # cskills
 
-My shared skills for Claude Code and Antigravity, and the site that lists them:
-cskills.kyphan38.com
+My shared skills for Claude Code and Antigravity, and the site that lists them.
 
 ## Use on a new machine
 
@@ -22,5 +21,5 @@ npm run dev     # http://localhost:3000
 npm run build   # static files in out/
 ```
 
-Vercel: import the repo, framework Next.js, domain `cskills.kyphan38.com`
+Vercel: import the repo, framework Next.js, your own domain
 (DNS: `cskills` CNAME as Vercel says).
