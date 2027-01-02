@@ -125,7 +125,8 @@ Types, over the whole course: about 45% `scenario`, 30% `compare`, 25% `limit`
 - Header: id (`<lesson>.<n>`), type, exam domain (`secure`, `resilient`,
   `performance`, `cost`), service in lower-case, then flags (`check`,
   `extra` = not in the lesson, `updated` = the course is old).
-- English at IELTS 6.0 to 6.5: short sentences, common words. Keep the exam's
+- English at CEFR B1 to B2 (about IELTS 6.0): short sentences, common words,
+  easy to say out loud. Keep the exam's
   own phrases ("least operational overhead", "cost-effective", "decouple") and
   explain them in `V:` the first time. Vietnamese only in `V:`, at most 2
   entries, one `V: term = meaning` line each.

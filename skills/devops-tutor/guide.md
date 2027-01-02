@@ -21,6 +21,7 @@ Bạn muốn hiểu một khái niệm DevOps, SRE, cloud hoặc AI infra, muố
 - Tự giải thích một khái niệm rồi nhờ kiểm tra: skill nói chỗ đúng, chỗ sai, và cách tự kiểm chứng
 - Dán một lệnh hoặc log để học: skill hỏi bạn đoán trước một lần, rồi mới giải thích
 - Chưa hiểu thì nói "chưa hiểu": skill đổi ví dụ khác, không lặp lại câu cũ
+- Xin câu trả lời mẫu bằng tiếng Anh: câu ngắn dễ nói, có "nếu A, nếu B", câu hỏi đào sâu và một cụm từ nâng cấp nhỏ
 
 ## Mỗi mảng giải thích một kiểu
 

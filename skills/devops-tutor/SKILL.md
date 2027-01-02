@@ -58,7 +58,8 @@ few lines each:
   in the kernel, network or hardware that forces it.
 - **When it breaks.** The symptom you would see, and the first command to run.
 - **Say it in English.** For common interview topics: two or three B1 to B2 sentences
-  they could say.
+  they could say. For a full sample answer, follow
+  `../anki-tech/references/spoken-answers.md`.
 - **Try it.** When the area has a short lab: offer it, with what to look for, and ask
   them to paste the output back. Then answer as in Check.
 

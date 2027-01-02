@@ -64,6 +64,6 @@ Cuối thẻ: nguồn
 - Thẻ chỉ vào Anki sau khi bạn duyệt
 - Mỗi lần khoảng 6 đến 10 thẻ. Ý không làm thẻ vẫn được ghi lại kèm lý do trong file `_points.md`
 - Phụ đề có thể sai và khóa học có thể cũ, nên con số, mã hóa, backup và giá trị mặc định luôn được kiểm tra với tài liệu AWS. Thẻ khác với khóa học có tag `updated`
-- Thẻ viết bằng tiếng Anh đơn giản, tiếng Việt chỉ để giải thích từ khó
+- Thẻ viết bằng tiếng Anh đơn giản (B1 đến B2), dễ đọc thành tiếng, tiếng Việt chỉ để giải thích từ khó
 - File làm việc nằm ở `~/Documents/anki-saa/`, không ghi vào repo
 - Cần có skill `anki-tech` ở cạnh vì dùng chung code

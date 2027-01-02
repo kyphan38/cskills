@@ -71,5 +71,5 @@ Tag: containers troubleshoot mid
 - Thẻ viết bằng tiếng Anh đơn giản. Mỗi thẻ chỉ một ý, trả lời trong 5 đến 15 giây
 - Tag cố định: type (troubleshoot, mechanism, tradeoff, cli, compare, number, outline), domain (10 cái) và level (foundation, mid, senior). Thẻ từ gap luôn có tag `extra`
 - Source chỉ ghi tên tài liệu hoặc số trang, không có link
-- Câu hỏi phỏng vấn mở được lưu ở `~/Documents/anki-tech/interview-questions.md`
+- Câu hỏi phỏng vấn mở được lưu ở `~/Documents/anki-tech/interview-questions.md`, kèm câu trả lời mẫu dễ nói: trường hợp "nếu A, nếu B", 3 câu hỏi đào sâu và một cụm từ nâng cấp nhỏ
 - Lọc ôn trước phỏng vấn: tạo Filtered Deck, ví dụ `deck:arca tag:troubleshoot`

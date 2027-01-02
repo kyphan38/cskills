@@ -41,7 +41,9 @@ Do only the mode asked for, then stop.
 ## Card rules
 
 Language: plain English at CEFR B2. Short sentences, common words. Keep the
-real technical terms. No Vietnamese on the cards.
+real technical terms. No Vietnamese on the cards. Write `A` and `X` so they are
+easy to say out loud (see `<skill-dir>/references/spoken-answers.md`). On a
+`tradeoff` or `troubleshoot` card, `X` can show "If A: ... If B: ..." with numbers.
 
 One card = one idea. The user should recall the answer in 5 to 15 seconds.
 
@@ -258,8 +260,10 @@ ideas and gaps; `I` only when named). The user may run it between windows.
 
 6. If any `I` numbers were chosen, append them to the interview questions
    file (create it and its folder if missing) under a heading
-   `## <topic> (<YYYY-MM-DD>)`, one `- question` per line. Skip questions
-   already in the file.
+   `## <topic> (<YYYY-MM-DD>)`, one `- question` per line. Under each question,
+   write a sample answer in the style of
+   `<skill-dir>/references/spoken-answers.md`. Skip questions already in the
+   file.
 
 7. Report: how many cards were added, which ones have the `check` flag (the
    user should verify them before learning), and where the interview
